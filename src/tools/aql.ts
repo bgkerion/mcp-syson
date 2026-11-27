@@ -12,6 +12,7 @@
 import { getSysonClient } from "../api/graphql-client.ts";
 import { EVALUATE_EXPRESSION } from "../api/mutations.ts";
 import type { EvaluateExpressionResult, GqlObject } from "../api/types.ts";
+import { errorPayloadText } from "../api/types.ts";
 
 /** Result of a successful AQL evaluation, discriminated by __typename. */
 export type ExprResult = Extract<
@@ -45,18 +46,23 @@ export async function evalAql(
 ): Promise<ExprResult> {
   const client = getSysonClient();
 
-  const data = await client.mutate<EvaluateExpressionResult>(EVALUATE_EXPRESSION, {
-    input: {
-      id: crypto.randomUUID(),
-      editingContextId: ecId,
-      expression,
-      selectedObjectIds,
+  const data = await client.mutate<EvaluateExpressionResult>(
+    EVALUATE_EXPRESSION,
+    {
+      input: {
+        id: crypto.randomUUID(),
+        editingContextId: ecId,
+        expression,
+        selectedObjectIds,
+      },
     },
-  });
+  );
 
   const result = data.evaluateExpression;
   if (result.__typename === "ErrorPayload") {
-    throw new Error(`[lib/syson] evaluateExpression failed: ${result.message}`);
+    throw new Error(
+      `[lib/syson] evaluateExpression failed: ${errorPayloadText(result)}`,
+    );
   }
   return result.result;
 }
@@ -78,12 +84,18 @@ export async function evalAqlObjects(
 }
 
 /** Direct children of an element (`ownedElement`). */
-export function getChildren(ecId: string, elementId: string): Promise<GqlObject[]> {
+export function getChildren(
+  ecId: string,
+  elementId: string,
+): Promise<GqlObject[]> {
   return evalAqlObjects(ecId, "aql:self.ownedElement", elementId);
 }
 
 /** All descendants of an element, at any depth (`eAllContents()`). */
-export function getDescendants(ecId: string, elementId: string): Promise<GqlObject[]> {
+export function getDescendants(
+  ecId: string,
+  elementId: string,
+): Promise<GqlObject[]> {
   return evalAqlObjects(ecId, "aql:self.eAllContents()", elementId);
 }
 
@@ -92,7 +104,11 @@ export async function getParent(
   ecId: string,
   elementId: string,
 ): Promise<GqlObject | undefined> {
-  const parents = await evalAqlObjects(ecId, "aql:self.eContainer()", elementId);
+  const parents = await evalAqlObjects(
+    ecId,
+    "aql:self.eContainer()",
+    elementId,
+  );
   return parents[0];
 }
 

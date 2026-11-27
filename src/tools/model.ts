@@ -26,6 +26,7 @@ import type {
   GetRootObjectCreationDescriptionsResult,
   GetStereotypesResult,
 } from "../api/types.ts";
+import { type ErrorPayload, errorPayloadText } from "../api/types.ts";
 
 /**
  * Closed MCP output contract for a created SysML document.
@@ -58,7 +59,7 @@ function unwrapMutation<T extends object>(
   if (payload?.__typename === "ErrorPayload") {
     throw new Error(
       `[lib/syson] ${operationName} failed: ${
-        (payload as { message: string }).message
+        errorPayloadText(payload as unknown as ErrorPayload)
       }`,
     );
   }

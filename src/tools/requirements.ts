@@ -8,6 +8,7 @@ import type {
   GqlObject,
   SearchResult,
 } from "../api/types.ts";
+import { errorPayloadText, isErrorPayload } from "../api/types.ts";
 import { constraintTools } from "./constraint.ts";
 import type {
   AuthoredConstraints,
@@ -101,8 +102,10 @@ export const requirementsTools: SysonTool[] = [{
         },
       });
       const response = found.viewer.editingContext.search;
-      if ("message" in response) {
-        throw new Error(`Requirements discovery failed: ${response.message}`);
+      if (isErrorPayload(response)) {
+        throw new Error(
+          `Requirements discovery failed: ${errorPayloadText(response)}`,
+        );
       }
       if (!response.result || !Array.isArray(response.result.matches)) {
         throw new Error("Requirements discovery returned no search result");

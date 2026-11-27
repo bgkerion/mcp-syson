@@ -23,6 +23,7 @@ import {
   getSelf,
 } from "./aql.ts";
 import type { GqlObject, SearchResult } from "../api/types.ts";
+import { errorPayloadText, isErrorPayload } from "../api/types.ts";
 import { normalizeKind } from "../constraints/ast-parser.ts";
 import { readAttributeValue } from "../constraints/resolver.ts";
 import { constraintTools } from "./constraint.ts";
@@ -382,8 +383,10 @@ export const queryTools: SysonTool[] = [
       const searchResponse = data.viewer.editingContext.search;
 
       // Check for error
-      if ("message" in searchResponse) {
-        throw new Error(`[lib/syson] Search failed: ${searchResponse.message}`);
+      if (isErrorPayload(searchResponse)) {
+        throw new Error(
+          `[lib/syson] Search failed: ${errorPayloadText(searchResponse)}`,
+        );
       }
 
       const matches = searchResponse.result?.matches ?? [];

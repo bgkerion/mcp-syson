@@ -25,6 +25,7 @@ import type {
   GetProjectTemplatesResult,
   ListProjectsResult,
 } from "../api/types.ts";
+import { type ErrorPayload, errorPayloadText } from "../api/types.ts";
 
 /** Closed MCP output contract for a created SysON project. */
 export const projectCreateOutputSchema = {
@@ -73,7 +74,7 @@ function unwrapMutation<T extends object>(
   if (payload?.__typename === "ErrorPayload") {
     throw new Error(
       `[lib/syson] ${operationName} failed: ${
-        (payload as { message: string }).message
+        errorPayloadText(payload as unknown as ErrorPayload)
       }`,
     );
   }

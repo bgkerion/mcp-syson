@@ -135,9 +135,7 @@ export interface SearchResult {
         result?: {
           matches: GqlObject[];
         };
-      } | {
-        message: string;
-      };
+      } | ErrorPayload;
     };
   };
 }
@@ -183,31 +181,81 @@ export interface GetProjectTemplatesResult {
 }
 
 // ============================================================================
+// Error payload
+// ============================================================================
+
+/** One message of a Sirius Web / SysON ErrorPayload. */
+export interface SysonMessage {
+  body: string;
+  level: string;
+}
+
+/**
+ * SysON's ErrorPayload: `messages: [Message!]!` (`message: String` was
+ * removed from the schema; SysON 2026.11 rejects queries that still ask for
+ * it). `message` is kept optional so an older server's answer still reads.
+ */
+export interface ErrorPayload {
+  __typename: "ErrorPayload";
+  id?: string;
+  messages?: SysonMessage[];
+  message?: string;
+}
+
+/** Whether a GraphQL union member is an ErrorPayload. */
+export function isErrorPayload(value: unknown): value is ErrorPayload {
+  return typeof value === "object" && value !== null &&
+    ((value as { __typename?: string }).__typename === "ErrorPayload" ||
+      "messages" in value || "message" in value);
+}
+
+/** The payload's messages as one line ("unknown error" when empty). */
+export function errorPayloadText(payload: ErrorPayload): string {
+  const bodies = (payload.messages ?? [])
+    .map((m) => m?.body)
+    .filter((b): b is string => typeof b === "string" && b.length > 0);
+  if (bodies.length > 0) return bodies.join("; ");
+  return payload.message ?? "unknown error";
+}
+
+// ============================================================================
 // Mutation result types
 // ============================================================================
 
 export interface CreateProjectResult {
   createProject:
-    | { __typename: "CreateProjectSuccessPayload"; id: string; project: GqlProject }
-    | { __typename: "ErrorPayload"; id: string; message: string };
+    | {
+      __typename: "CreateProjectSuccessPayload";
+      id: string;
+      project: GqlProject;
+    }
+    | ErrorPayload;
 }
 
 export interface DeleteProjectResult {
   deleteProject:
     | { __typename: "SuccessPayload"; id: string }
-    | { __typename: "ErrorPayload"; id: string; message: string };
+    | ErrorPayload;
 }
 
 export interface CreateDocumentResult {
   createDocument:
-    | { __typename: "CreateDocumentSuccessPayload"; id: string; document: GqlDocument }
-    | { __typename: "ErrorPayload"; id: string; message: string };
+    | {
+      __typename: "CreateDocumentSuccessPayload";
+      id: string;
+      document: GqlDocument;
+    }
+    | ErrorPayload;
 }
 
 export interface CreateRootObjectResult {
   createRootObject:
-    | { __typename: "CreateRootObjectSuccessPayload"; id: string; object: GqlObject }
-    | { __typename: "ErrorPayload"; id: string; message: string };
+    | {
+      __typename: "CreateRootObjectSuccessPayload";
+      id: string;
+      object: GqlObject;
+    }
+    | ErrorPayload;
 }
 
 export interface CreateChildResult {
@@ -218,25 +266,25 @@ export interface CreateChildResult {
       object: GqlObject;
       messages?: { body: string; level: string }[];
     }
-    | { __typename: "ErrorPayload"; id: string; message: string };
+    | ErrorPayload;
 }
 
 export interface RenameTreeItemResult {
   renameTreeItem:
     | { __typename: "SuccessPayload"; id: string }
-    | { __typename: "ErrorPayload"; id: string; message: string };
+    | ErrorPayload;
 }
 
 export interface DeleteTreeItemResult {
   deleteTreeItem:
     | { __typename: "SuccessPayload"; id: string }
-    | { __typename: "ErrorPayload"; id: string; message: string };
+    | ErrorPayload;
 }
 
 export interface EditTextfieldResult {
   editTextfield:
     | { __typename: "SuccessPayload"; id: string }
-    | { __typename: "ErrorPayload"; id: string; message: string };
+    | ErrorPayload;
 }
 
 // Field names use aliases (objValue, objsValue, strValue, etc.)
@@ -253,13 +301,13 @@ export interface EvaluateExpressionResult {
         | { __typename: "IntExpressionResult"; intValue: number }
         | { __typename: "VoidExpressionResult" };
     }
-    | { __typename: "ErrorPayload"; id: string; message: string };
+    | ErrorPayload;
 }
 
 export interface InsertTextualSysMLv2Result {
   insertTextualSysMLv2:
     | { __typename: "SuccessPayload"; id: string }
-    | { __typename: "ErrorPayload"; id: string; message: string };
+    | ErrorPayload;
 }
 
 export interface CreateRepresentationResult {
@@ -269,7 +317,7 @@ export interface CreateRepresentationResult {
       id: string;
       representation: GqlRepresentation;
     }
-    | { __typename: "ErrorPayload"; id: string; message: string };
+    | ErrorPayload;
 }
 
 export interface ListRepresentationsResult {
@@ -295,11 +343,11 @@ export interface GetRepresentationDescriptionsResult {
 export interface DropOnDiagramResult {
   dropOnDiagram:
     | { __typename: "DropOnDiagramSuccessPayload"; id: string }
-    | { __typename: "ErrorPayload"; id: string; message: string };
+    | ErrorPayload;
 }
 
 export interface ArrangeAllResult {
   arrangeAll:
     | { __typename: "SuccessPayload"; id: string }
-    | { __typename: "ErrorPayload"; id: string; message: string };
+    | ErrorPayload;
 }

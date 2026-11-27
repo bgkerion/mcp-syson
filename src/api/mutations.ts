@@ -12,7 +12,7 @@ export const CREATE_PROJECT = `
       ... on CreateProjectSuccessPayload {
         __typename id project { id name }
       }
-      ... on ErrorPayload { __typename id message }
+      ... on ErrorPayload { __typename id messages { body level } }
     }
   }
 `;
@@ -21,7 +21,7 @@ export const DELETE_PROJECT = `
   mutation DeleteProject($input: DeleteProjectInput!) {
     deleteProject(input: $input) {
       ... on SuccessPayload { __typename id }
-      ... on ErrorPayload { __typename id message }
+      ... on ErrorPayload { __typename id messages { body level } }
     }
   }
 `;
@@ -32,7 +32,7 @@ export const CREATE_DOCUMENT = `
       ... on CreateDocumentSuccessPayload {
         __typename id document { id name kind }
       }
-      ... on ErrorPayload { __typename id message }
+      ... on ErrorPayload { __typename id messages { body level } }
     }
   }
 `;
@@ -43,7 +43,7 @@ export const CREATE_ROOT_OBJECT = `
       ... on CreateRootObjectSuccessPayload {
         __typename id object { id kind label }
       }
-      ... on ErrorPayload { __typename id message }
+      ... on ErrorPayload { __typename id messages { body level } }
     }
   }
 `;
@@ -55,7 +55,7 @@ export const CREATE_CHILD = `
         __typename id object { id kind label }
         messages { body level }
       }
-      ... on ErrorPayload { __typename id message }
+      ... on ErrorPayload { __typename id messages { body level } }
     }
   }
 `;
@@ -64,7 +64,7 @@ export const RENAME_TREE_ITEM = `
   mutation RenameTreeItem($input: RenameTreeItemInput!) {
     renameTreeItem(input: $input) {
       ... on SuccessPayload { __typename id }
-      ... on ErrorPayload { __typename id message }
+      ... on ErrorPayload { __typename id messages { body level } }
     }
   }
 `;
@@ -73,7 +73,7 @@ export const DELETE_TREE_ITEM = `
   mutation DeleteTreeItem($input: DeleteTreeItemInput!) {
     deleteTreeItem(input: $input) {
       ... on SuccessPayload { __typename id }
-      ... on ErrorPayload { __typename id message }
+      ... on ErrorPayload { __typename id messages { body level } }
     }
   }
 `;
@@ -82,7 +82,7 @@ export const EDIT_TEXTFIELD = `
   mutation EditTextfield($input: EditTextfieldInput!) {
     editTextfield(input: $input) {
       ... on SuccessPayload { __typename id }
-      ... on ErrorPayload { __typename id message }
+      ... on ErrorPayload { __typename id messages { body level } }
     }
   }
 `;
@@ -103,7 +103,7 @@ export const EVALUATE_EXPRESSION = `
           ... on VoidExpressionResult { __typename }
         }
       }
-      ... on ErrorPayload { __typename id message }
+      ... on ErrorPayload { __typename id messages { body level } }
     }
   }
 `;
@@ -112,7 +112,7 @@ export const INSERT_TEXTUAL_SYSMLV2 = `
   mutation InsertTextualSysMLv2($input: InsertTextualSysMLv2Input!) {
     insertTextualSysMLv2(input: $input) {
       ... on SuccessPayload { __typename id }
-      ... on ErrorPayload { __typename id message }
+      ... on ErrorPayload { __typename id messages { body level } }
     }
   }
 `;
@@ -123,7 +123,7 @@ export const CREATE_REPRESENTATION = `
       ... on CreateRepresentationSuccessPayload {
         __typename id representation { id label kind }
       }
-      ... on ErrorPayload { __typename id message }
+      ... on ErrorPayload { __typename id messages { body level } }
     }
   }
 `;
@@ -134,7 +134,7 @@ export const DROP_ON_DIAGRAM = `
       ... on DropOnDiagramSuccessPayload {
         __typename id
       }
-      ... on ErrorPayload { __typename id message }
+      ... on ErrorPayload { __typename id messages { body level } }
     }
   }
 `;
@@ -143,7 +143,7 @@ export const ARRANGE_ALL = `
   mutation ArrangeAll($input: ArrangeAllInput!) {
     arrangeAll(input: $input) {
       ... on SuccessPayload { __typename id }
-      ... on ErrorPayload { __typename id message }
+      ... on ErrorPayload { __typename id messages { body level } }
     }
   }
 `;

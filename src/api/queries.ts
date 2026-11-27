@@ -81,7 +81,7 @@ export const SEARCH_ELEMENTS = `
           ... on SearchSuccessPayload {
             result { matches { id kind label iconURLs } }
           }
-          ... on ErrorPayload { message }
+          ... on ErrorPayload { __typename messages { body level } }
         }
       }
     }
